@@ -20,6 +20,9 @@ import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from backtester.bhavcopy import check_day  # noqa: E402
+
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept": "*/*"}
 MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -71,17 +74,31 @@ def to_text(blob: bytes) -> str:
     return blob.decode("utf-8", "replace")
 
 
-def get_day(d: date, out: Path):
+def get_day(d: date, out: Path, log=print):
+    """Cache one weekday.  A downloaded body is accepted only if it really is that day's bhavcopy
+    (``check_day``): NSE has answered with XML error pages, and answered holidays with the PREVIOUS
+    day's file.  A cached file that fails the check is deleted and fetched again."""
     f = out / f"{d:%Y-%m-%d}.csv"
     if f.exists():
-        return "cached"
+        why = check_day(d, f.read_text(encoding="utf-8", errors="replace"))
+        if why is None:
+            return "cached"
+        log(f"{d} cached file rejected ({why}); fetching again")
+        f.unlink()
     if (out / f"{d:%Y-%m-%d}.holiday").exists():
         return "holiday"
     for layout, url in candidates(d):
         blob = fetch(url)
         if blob:
-            f.write_text(to_text(blob), encoding="utf-8")
-            return layout
+            text = to_text(blob)
+            why = check_day(d, text)
+            if why is None:
+                f.write_text(text, encoding="utf-8")
+                return layout
+            if not why.startswith("file holds"):
+                # garbage (an XML/HTML error page, an empty body): NSE is not telling us the day is a holiday
+                raise Blocked(f"{url} returned something that is not a bhavcopy ({why})")
+            log(f"{d} {layout}: {why}")   # another day's file: a holiday answered with stale data
         time.sleep(0.3)
     (out / f"{d:%Y-%m-%d}.holiday").write_text("")
     return "none"
@@ -100,7 +117,7 @@ def download(start: date, end: date, out: Path, recheck_after: date | None = Non
     d, n = start, 0
     while d <= end:
         if d.weekday() < 5:
-            tag = get_day(d, out)
+            tag = get_day(d, out, log)
             n += 1
             if n % 25 == 0 or tag not in ("cached", "holiday"):
                 log(f"{d} {tag}")

@@ -15,7 +15,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backtester.bhavcopy import build_market, parse_text  # noqa: E402
+from backtester.bhavcopy import build_market, check_day, parse_text  # noqa: E402
 from backtester.market import save_prices_csv  # noqa: E402
 
 CUSTOM_WARNING = ("WARNING: custom universe.  A list of stocks picked today is picked with hindsight "
@@ -24,9 +24,19 @@ CUSTOM_WARNING = ("WARNING: custom universe.  A list of stocks picked today is p
 
 
 def read_days(bhav: Path) -> dict:
-    days = {}
+    """Parse every cached day, refusing any file that is not that day's genuine bhavcopy."""
+    days, bad = {}, []
     for f in sorted(bhav.expanduser().glob("*.csv")):
-        days[date.fromisoformat(f.stem)] = parse_text(f.read_text(encoding="utf-8"))
+        d = date.fromisoformat(f.stem)
+        text = f.read_text(encoding="utf-8", errors="replace")
+        why = check_day(d, text)
+        if why:
+            bad.append(f"{f.name}: {why}")
+            continue
+        days[d] = parse_text(text)
+    if bad:
+        raise SystemExit(f"{len(bad)} cached file(s) are not valid bhavcopies for their date, e.g.\n  "
+                         + "\n  ".join(bad[:5]) + "\nRun run_irl.bat (or fetch_bhavcopy.py) again: it deletes and re-fetches them.")
     return days
 
 

@@ -61,6 +61,42 @@ def _f(x: str) -> float | None:
         return None
 
 
+_DATE_COLUMN = {"legacy": ("TIMESTAMP", "%d-%b-%Y"), "secfull": ("DATE1", "%d-%b-%Y"), "udiff": ("TRADDT", "%Y-%m-%d")}
+
+
+def file_date(text: str) -> date:
+    """The trading date INSIDE a bhavcopy file (first data row).  Raises UnknownLayout on a non-bhavcopy
+    body (an XML/HTML error page, an empty file) and ValueError if the date cannot be read."""
+    rd = csv.reader(io.StringIO(text))
+    header = next(rd, None)
+    if not header:
+        raise UnknownLayout("empty file")
+    layout = detect_layout(header)
+    col, fmt = _DATE_COLUMN[layout]
+    idx = {c.strip().upper(): i for i, c in enumerate(header)}
+    if col not in idx:
+        raise ValueError(f"{layout} file without a {col} column")
+    for rec in rd:
+        if len(rec) > idx[col] and rec[idx[col]].strip():
+            return datetime.strptime(rec[idx[col]].strip().title(), fmt).date()
+    raise ValueError("no data rows")
+
+
+def check_day(d: date, text: str) -> str | None:
+    """None if ``text`` is a genuine bhavcopy for trading day ``d``, otherwise the reason it is not.
+
+    Two failures happened on real downloads: an XML error page cached as if it were prices, and the
+    sec_bhavdata_full endpoint answering a market HOLIDAY with the previous trading day's file (so a
+    day the market was shut looked like a repeat of the day before).  Both are caught here."""
+    try:
+        got = file_date(text)
+    except UnknownLayout:
+        return "not a bhavcopy file: " + text[:60].replace("\n", " ").strip()
+    except ValueError as e:
+        return str(e)
+    return None if got == d else f"file holds {got}, not {d} (NSE served another day's data)"
+
+
 @dataclass
 class Row:
     symbol: str
