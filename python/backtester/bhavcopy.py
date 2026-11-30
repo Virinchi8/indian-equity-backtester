@@ -98,16 +98,26 @@ class Adjustment:
 
 
 def build_market(days: dict[date, dict[str, Row]], membership: Membership | None = None,
-                 symbols: dict | None = None, min_adj: float = 0.02
-                 ) -> tuple[Market, list[Adjustment], dict]:
+                 symbols: dict | None = None, min_adj: float = 0.02,
+                 custom: list[str] | None = None) -> tuple[Market, list[Adjustment], dict]:
     """Assemble adjusted arrays for every symbol that is ever an index member.
+
+    ``custom``: a hand-picked list of NSE tickers instead of the index.  Then "member" simply means
+    "has a price that day", there is no point-in-time membership, and ``meta['not_found']`` lists the
+    requested tickers that never appear in the data.  A list chosen today is chosen with hindsight
+    (survivorship bias): treat custom-universe results as optimistic.  A ticker change (e.g. ZOMATO ->
+    ETERNAL) shows up as two separate symbols; history is not stitched together.
 
     Returns (market, adjustments, coverage) where ``coverage[date]`` lists index members whose
     symbol was missing from that day's file - the check on the symbol map."""
-    membership = membership or Membership()
-    symbols = symbols or load_symbols()
     ds = sorted(days)
-    wanted = sorted({s for ents in symbols.values() for (s, *_rest) in ents if s})
+    if custom:
+        wanted = sorted({x.strip().upper() for x in custom if x.strip()})
+        membership, symbols = None, {}
+    else:
+        membership = membership or Membership()
+        symbols = symbols or load_symbols()
+        wanted = sorted({s for ents in symbols.values() for (s, *_rest) in ents if s})
     # keep only symbols that were ever members under that symbol
     col = {s: j for j, s in enumerate(wanted)}
     T, N = len(ds), len(wanted)
@@ -142,9 +152,11 @@ def build_market(days: dict[date, dict[str, Row]], membership: Membership | None
     # point-in-time membership by symbol on each date
     mem = np.zeros((T, N), bool)
     coverage: dict[date, list[str]] = {}
+    if custom:
+        mem = np.isfinite(c) & np.isfinite(o)
     for i, d in enumerate(ds):
         missing = []
-        for e in membership.members(d):
+        for e in (membership.members(d) if membership else []):
             s = symbol_on(symbols, e, d)
             if s is None or s not in col:
                 missing.append(e)
@@ -158,6 +170,9 @@ def build_market(days: dict[date, dict[str, Row]], membership: Membership | None
             coverage[d] = sorted(missing)
     dates = np.array([np.datetime64(d.isoformat()) for d in ds], dtype="datetime64[D]")
     keep = np.isfinite(c).any(0)
+    meta = {"synthetic": False, "min_adj": min_adj, "universe": "custom" if custom else "nifty50-pit"}
+    if custom:
+        meta["not_found"] = [s for s, k in zip(wanted, keep) if not k]
     mk = Market(dates, [s for s, k in zip(wanted, keep) if k], ao[:, keep], ac[:, keep], v[:, keep],
-                mem[:, keep], meta={"synthetic": False, "min_adj": min_adj})
+                mem[:, keep], meta=meta)
     return mk, adjs, coverage

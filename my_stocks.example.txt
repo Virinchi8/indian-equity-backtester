@@ -1,0 +1,6 @@
+# one NSE ticker per line (EQ series).  Example:
+RELIANCE
+TCS
+INFY
+HDFCBANK
+ITC

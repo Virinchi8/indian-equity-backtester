@@ -15,7 +15,7 @@ A backtester for Indian equities that is built **not to flatter itself**. The po
 | Free trading | Statutory Indian delivery costs (STT, exchange, SEBI, stamp, GST, DP) plus a spread / square-root-impact model and a participation cap |
 | Overfitting by tuning | **Walk-forward**: parameters chosen on the previous 3 years, traded for the next year, portfolio carried across so switching costs are paid |
 | A single Sharpe number | Block-bootstrap confidence interval, probabilistic and **deflated Sharpe** (counting every configuration tried), alpha/beta against the benchmark |
-| Silent bugs | 88 Python + 10 JS tests, and **24 hand-made bugs** (fill at the wrong time, leak tomorrow's price, charge stamp duty on sells, ...) that the suite must catch |
+| Silent bugs | 98 Python + 10 JS tests, and **24 hand-made bugs** (fill at the wrong time, leak tomorrow's price, charge stamp duty on sells, ...) that the suite must catch |
 
 ## Results on the simulated market
 
@@ -86,20 +86,41 @@ python scripts/make_results.py --real ../data/real/prices.csv
 
 `build_real_dataset.py` writes a `report.txt` listing every corporate-action adjustment it made and every day an index member had no price. **Read it**: it is the verification of the symbol map (`data/nifty50_symbols.csv`, written from memory for the historical tickers, flagged `recalled`). The parser matches columns by name and raises with the header it saw if the layout is unknown. Splits and bonuses are neutralised using the exchange's adjusted previous close (adjustments above 2%); ordinary dividends are not, so returns are **price returns**, and the benchmark is an equal-weight portfolio of members, not the official float-weighted total-return Nifty 50.
 
+## Keeping it current, and testing any stock
+
+The engine uses daily bars, so end-of-day NSE files are all it needs; there is no live feed and no order placement. To bring the data up to today, with no dates to edit:
+
+```bash
+./update.sh            # macOS/Linux      (Windows: double-click update.bat)
+```
+
+It downloads only the missing days up to the last completed weekday, rebuilds `data/real/prices.csv` and `report.txt`, and **warns if the Nifty 50 membership list is out of date**. NSE reconstitutes the index about every March and September, and the list in `data/` must be extended by hand (add the new rows to `nifty50_changes_raw.csv` and update `nifty50_current.csv`); without that, Nifty 50 results after the newest change on file quietly use an outdated index. Holiday markers for the last week are re-checked on every run, because a missing file for a very recent day can mean "not published yet".
+
+To test your own stocks, copy `my_stocks.example.txt` to `my_stocks.txt`, list NSE tickers one per line, run the update, then:
+
+```bash
+cd python
+python scripts/quick_backtest.py --prices ../data/real/prices_custom.csv --strategy momentum --k 3 --start 2016-01-01
+python scripts/quick_backtest.py --prices ../data/real/prices.csv --strategy low_vol --window 63 --k 15      # the Nifty 50 universe
+```
+
+It prints the strategy beside an equal-weight benchmark of the same universe, with the Indian cost schedule applied: CAGR, Sharpe with a bootstrap interval, max drawdown, alpha/beta, turnover and cost drag. Two caveats are printed too. A hand-picked list is chosen with hindsight, so it **suffers survivorship bias** and the results are optimistic. A ticker change (a renamed company) appears as two separate symbols, because history is not stitched across renames.
+
 ## Layout
 
 ```
 python/backtester/   membership.py costs.py market.py synthetic.py engine.py strategies.py
                      walkforward.py metrics.py bhavcopy.py
 python/scripts/      make_results.py make_figures.py make_crosscheck.py mutation_check.py
-                     fetch_bhavcopy.py build_real_dataset.py
-python/tests/        88 tests
+                     fetch_bhavcopy.py build_real_dataset.py update_data.py quick_backtest.py
+python/tests/        98 tests
 data/                nifty50_changes_raw.csv nifty50_current.csv nifty50_symbols.csv
+update.sh update.bat one-command data refresh (+ my_stocks.example.txt)
 web/                 dashboard (static; results precomputed) + 10 JS tests
 ```
 
 ```bash
-cd python && pip install -e ".[dev]" && pytest          # 88 tests
+cd python && pip install -e ".[dev]" && pytest          # 98 tests
 python scripts/mutation_check.py                        # 24 deliberately broken versions, all must be caught
 cd ../web && npm test && npm run serve                  # JS tests, then open http://localhost:8080
 ```

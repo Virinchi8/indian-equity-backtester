@@ -9,3 +9,4 @@ nse_bhav/
 data/real/*
 !data/real/README.md
 nse_bhav/
+my_stocks.txt

@@ -87,6 +87,30 @@ def get_day(d: date, out: Path):
     return "none"
 
 
+def download(start: date, end: date, out: Path, recheck_after: date | None = None, log=print) -> int:
+    """Fetch every missing weekday in [start, end] into ``out``; returns the number of weekdays visited.
+
+    ``recheck_after``: '.holiday' markers on or after this date are deleted first.  NSE publishes the
+    day's file after the close, so a 404 for a very recent day may mean "not yet", not "holiday"."""
+    out.mkdir(parents=True, exist_ok=True)
+    if recheck_after is not None:
+        for f in out.glob("*.holiday"):
+            if date.fromisoformat(f.stem) >= recheck_after:
+                f.unlink()
+    d, n = start, 0
+    while d <= end:
+        if d.weekday() < 5:
+            tag = get_day(d, out)
+            n += 1
+            if n % 25 == 0 or tag not in ("cached", "holiday"):
+                log(f"{d} {tag}")
+            if tag not in ("cached", "holiday"):
+                time.sleep(1.0)
+        d += timedelta(days=1)
+    log(f"done -> {out}")
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start"); ap.add_argument("--end"); ap.add_argument("--out", default="nse_bhav")
@@ -102,22 +126,11 @@ def main():
                 print("  header:", to_text(blob).splitlines()[0])
                 break
         return
-    d, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
-    n = 0
-    while d <= end:
-        if d.weekday() < 5:
-            try:
-                tag = get_day(d, out)
-            except Blocked as e:
-                sys.exit(f"STOPPED at {d}: {e}\nNothing was cached for this day. Wait a few minutes "
-                         "(or try another network) and run again; it resumes where it stopped.")
-            n += 1
-            if n % 25 == 0 or tag not in ("cached", "holiday"):
-                print(d, tag, flush=True)
-            if tag not in ("cached", "holiday"):
-                time.sleep(1.0)
-        d += timedelta(days=1)
-    print("done ->", out)
+    try:
+        download(date.fromisoformat(a.start), date.fromisoformat(a.end), out)
+    except Blocked as e:
+        sys.exit(f"STOPPED: {e}\nNothing was cached for that day. Wait a few minutes (or try another "
+                 "network) and run again; it resumes where it stopped.")
 
 
 if __name__ == "__main__":
