@@ -2,7 +2,7 @@
 
 A backtester for Indian equities that is built **not to flatter itself**. The point of the project is less the strategies than the machinery around them: which mistakes inflate a backtest, and how to measure and remove each one.
 
-**Live dashboard:** (added after deploy)
+**Live dashboard:** https://indian-equity-backtester-virinchi8.vercel.app
 
 > **Status: the engine is finished and tested; the results below are on a *simulated* market, not on Indian data.** I could not reach NSE or any price source from the environment this was built in, so no real-market numbers exist yet. Section [Running it on real NSE data](#running-it-on-real-nse-data) is the path to them. Until real results are added here, nothing on this page is a claim about the Indian market.
 
