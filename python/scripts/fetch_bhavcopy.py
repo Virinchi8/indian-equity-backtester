@@ -37,15 +37,31 @@ def candidates(d: date):
     return out
 
 
-def fetch(url: str, timeout=30) -> bytes | None:
-    req = urllib.request.Request(url, headers=UA)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read()
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 404):
-            return None
-        raise
+class Blocked(Exception):
+    """NSE answered 403/429/5xx or the network failed repeatedly: NOT evidence of a holiday."""
+
+
+def fetch(url: str, timeout=30, tries=4) -> bytes | None:
+    """Bytes on success, None only on a clean 404 (file does not exist).
+
+    Anything else (403 throttling, 429, 5xx, timeouts) is retried with back-off and then raises
+    Blocked.  A throttled request must never be mistaken for a holiday, or real trading days would be
+    cached as 'no data' and silently dropped from the backtest.
+    """
+    last = None
+    for k in range(tries):
+        req = urllib.request.Request(url, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            last = f"HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = f"{type(e).__name__}: {e}"
+        time.sleep(5 * (k + 1))
+    raise Blocked(f"{url} -> {last}")
 
 
 def to_text(blob: bytes) -> str:
@@ -90,7 +106,11 @@ def main():
     n = 0
     while d <= end:
         if d.weekday() < 5:
-            tag = get_day(d, out)
+            try:
+                tag = get_day(d, out)
+            except Blocked as e:
+                sys.exit(f"STOPPED at {d}: {e}\nNothing was cached for this day. Wait a few minutes "
+                         "(or try another network) and run again; it resumes where it stopped.")
             n += 1
             if n % 25 == 0 or tag not in ("cached", "holiday"):
                 print(d, tag, flush=True)
