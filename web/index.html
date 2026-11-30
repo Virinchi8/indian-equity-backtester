@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indian equity backtester: point-in-time Nifty 50, real costs, walk-forward</title>
+  <meta name="description" content="A backtester for Indian equities built to not flatter itself: point-in-time Nifty 50 membership, statutory Indian costs, next-open execution, walk-forward parameter selection, bootstrap Sharpe intervals and a deflated Sharpe ratio. Dashboard of results.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23257de0%27/%3E%3Cpath d=%27M5 24 L12 15 L18 20 L27 8%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Indian equity backtester</h1>
+    <p class="sub">Point-in-time Nifty 50 membership, statutory Indian trading costs, orders filled at the next open, parameters chosen walk-forward, and every Sharpe ratio shown with its uncertainty.</p>
+  </div>
+  <nav class="links">
+    <button id="theme" type="button" aria-label="Switch between light and dark theme">Theme</button>
+    <a href="https://github.com/Virinchi8/indian-equity-backtester">Source on GitHub</a>
+  </nav>
+</header>
+
+<div class="banner" id="banner"><div id="banner-t"></div></div>
+
+<main>
+  <section class="panel wide" aria-labelledby="w-h">
+    <div class="row"><h2 id="w-h">Results</h2><div class="tabs" id="worlds" role="group" aria-label="Choose a market"></div></div>
+    <p class="note" id="w-desc"></p>
+    <div id="chart-eq" class="chart"></div>
+    <div id="tbl-stats"></div>
+    <details><summary>Data table: equity curves (every 5th day)</summary><div id="tbl-eq"></div></details>
+  </section>
+
+  <section class="panel wide" aria-labelledby="dd-h">
+    <h2 id="dd-h">Drawdowns</h2>
+    <div id="chart-dd" class="chart"></div>
+  </section>
+
+  <section class="panel wide" aria-labelledby="wf-h">
+    <div class="row"><h2 id="wf-h">Walk-forward: choose on the past, trade the future</h2>
+      <label class="sel">Strategy family <select id="fam"></select></label></div>
+    <p class="note" id="wf-desc"></p>
+    <div class="cards4" id="wf-cards"></div>
+    <div id="chart-wf" class="chart"></div>
+    <div id="tbl-folds"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="sb-h">
+    <div class="row"><h2 id="sb-h">The winner of the training window</h2>
+      <label class="sel">World <select id="sb-world"><option value="0.0">Null (no edge)</option><option value="0.4">Planted edge</option></select></label></div>
+    <p class="note" id="sb-desc"></p>
+    <div id="chart-sb" class="chart"></div>
+    <details><summary>Data table</summary><div id="tbl-sb"></div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="cs-h">
+    <h2 id="cs-h">What costs do to it</h2>
+    <p class="note">Net Sharpe ratio in the planted-edge world as every cost (statutory, DP, spread, impact) is multiplied. 1x is the modelled schedule.</p>
+    <div id="chart-cs" class="chart"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="sv-h">
+    <h2 id="sv-h">Survivorship bias, measured</h2>
+    <p class="note" id="sv-desc"></p>
+    <div id="chart-sv" class="chart"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="lk-h">
+    <h2 id="lk-h">What a look-ahead leak looks like</h2>
+    <p class="note">The same engine, one strategy allowed to see 21 days into the future. If the engine leaked, an honest strategy would look like this too, which is why the test suite deletes the future and checks that no past decision changes.</p>
+    <div class="stat" id="leak"></div>
+  </section>
+
+  <section class="panel wide prose" aria-labelledby="how-h">
+    <h2 id="how-h">What is modelled, and what is not</h2>
+    <div id="how"></div>
+  </section>
+</main>
+<footer>Everything on this page is precomputed by <code>python/scripts/make_results.py</code> and drawn in your browser; the Sharpe, drawdown and CAGR figures are re-derived in JavaScript and checked against the Python values in the test suite. Not investment advice.</footer>
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

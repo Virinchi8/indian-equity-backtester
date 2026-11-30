@@ -1,0 +1,104 @@
+entity,symbol,valid_from,valid_to,confidence
+Adani Enterprises,ADANIENT,,,current-list
+Adani Ports & SEZ,ADANIPORTS,,,current-list
+Apollo Hospitals,APOLLOHOSP,,,current-list
+Asian Paints,ASIANPAINT,,,current-list
+Axis Bank,AXISBANK,,,current-list
+Bajaj Auto,BAJAJ-AUTO,,,current-list
+Bajaj Finance,BAJFINANCE,,,current-list
+Bajaj Finserv,BAJAJFINSV,,,current-list
+Bharat Electronics,BEL,,,current-list
+Bharti Airtel,BHARTIARTL,,,current-list
+Cipla,CIPLA,,,current-list
+Coal India,COALINDIA,,,current-list
+Dr. Reddy's Laboratories,DRREDDY,,,current-list
+Eicher Motors,EICHERMOT,,,current-list
+Eternal,ZOMATO,,2025-03-31,recalled
+Eternal,ETERNAL,2025-04-01,,current-list
+Grasim Industries,GRASIM,,,current-list
+HCLTech,HCLTECH,,,current-list
+HDFC Bank,HDFCBANK,,,current-list
+HDFC Life,HDFCLIFE,,,current-list
+Hindalco Industries,HINDALCO,,,current-list
+Hindustan Unilever,HINDUNILVR,,,current-list
+ICICI Bank,ICICIBANK,,,current-list
+IndiGo,INDIGO,,,current-list
+Infosys,INFY,,,current-list
+ITC,ITC,,,current-list
+Jio Financial Services,JIOFIN,,,current-list
+JSW Steel,JSWSTEEL,,,current-list
+Kotak Mahindra Bank,KOTAKBANK,,,current-list
+Larsen & Toubro,LT,,,current-list
+Mahindra & Mahindra,M&M,,,current-list
+Maruti Suzuki,MARUTI,,,current-list
+Max Healthcare,MAXHEALTH,,,current-list
+Nestlé India,NESTLEIND,,,current-list
+NTPC,NTPC,,,current-list
+Oil and Natural Gas Corporation,ONGC,,,current-list
+Power Grid,POWERGRID,,,current-list
+Reliance Industries,RELIANCE,,,current-list
+SBI Life Insurance Company,SBILIFE,,,current-list
+Shriram Finance,SHRIRAMFIN,,,current-list
+State Bank of India,SBIN,,,current-list
+Sun Pharma,SUNPHARMA,,,current-list
+Tata Consultancy Services,TCS,,,current-list
+Tata Consumer Products,TATACONSUM,,,current-list
+Tata Motors Passenger Vehicles,TATAMOTORS,,2025-10-13,recalled
+Tata Motors Passenger Vehicles,TMPV,2025-10-14,,current-list
+Tata Steel,TATASTEEL,,,current-list
+Tech Mahindra,TECHM,,,current-list
+Titan Company,TITAN,,,current-list
+Trent,TRENT,,,current-list
+UltraTech Cement,ULTRACEMCO,,,current-list
+Wipro,WIPRO,,,current-list
+Satyam Computer Services,SATYAMCOMP,,,recalled
+Zee Entertainment Enterprises,ZEEL,,,recalled
+Reliance Petroleum,RPL,,,recalled
+NALCO,NATIONALUM,,,recalled
+Tata Communications,TATACOMM,,,recalled
+ABB India,ABB,,,recalled
+Idea Cellular,IDEA,,,recalled
+Unitech,UNITECH,,,recalled
+Suzlon,SUZLON,,,recalled
+Reliance Capital,RELCAPITAL,,,recalled
+Reliance Communications,RCOM,,,recalled
+Reliance Power,RPOWER,,,recalled
+Steel Authority of India,SAIL,,,recalled
+Sterlite Industries,STER,,,recalled
+Siemens India,SIEMENS,,,recalled
+NMDC,NMDC,,,recalled
+Reliance Infrastructure,RELINFRA,,,recalled
+JP Associates,JPASSOCIAT,,,recalled
+Ranbaxy Laboratories,RANBAXY,,,recalled
+United Spirits,MCDOWELL-N,,,recalled
+DLF,DLF,,,recalled
+Jindal Steel & Power,JINDALSTEL,,,recalled
+IDFC,IDFC,,,recalled
+Cairn India,CAIRN,,,recalled
+Punjab National Bank,PNB,,,recalled
+Vedanta,SESAGOA,,2013-08-31,recalled
+Vedanta,SESASTERLITE,2013-09-01,2015-04-30,recalled
+Vedanta,VEDL,2015-05-01,,recalled
+BHEL,BHEL,,,recalled
+ACC,ACC,,,recalled
+Bank of Baroda,BANKBARODA,,,recalled
+Tata Power,TATAPOWER,,,recalled
+Ambuja Cements,AMBUJACEM,,,recalled
+Aurobindo Pharma,AUROPHARMA,,,recalled
+Bosch India,BOSCHLTD,,,recalled
+Lupin,LUPIN,,,recalled
+Hindustan Petroleum,HINDPETRO,,,recalled
+Indiabulls Housing Finance,IBULHSGFIN,,,recalled
+Yes Bank,YESBANK,,,recalled
+Shree Cement,SHREECEM,,,recalled
+Bharti Infratel,INFRATEL,,,recalled
+GAIL,GAIL,,,recalled
+Indian Oil Corporation,IOC,,,recalled
+HDFC,HDFC,,,recalled
+UPL,UPL,,,recalled
+Divi's Laboratories,DIVISLAB,,,recalled
+LTIMindtree,LTIM,,,recalled
+Bharat Petroleum,BPCL,,,recalled
+Britannia Industries,BRITANNIA,,,recalled
+Hero MotoCorp,HEROMOTOCO,,,recalled
+IndusInd Bank,INDUSINDBK,,,recalled

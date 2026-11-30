@@ -1,0 +1,11 @@
+{
+  "name": "backtester-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard for the Indian equity backtester: precomputed results drawn in the browser, metrics re-derived in JavaScript",
+  "scripts": {
+    "test": "node --test tests/metrics.test.mjs tests/results.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

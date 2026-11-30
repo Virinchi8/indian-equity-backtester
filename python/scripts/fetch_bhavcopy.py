@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Download NSE daily equity bhavcopy files to a local folder (run this on YOUR computer).
+
+    python scripts/fetch_bhavcopy.py --probe 2024-03-05            # download one day, print its header
+    python scripts/fetch_bhavcopy.py --start 2012-01-02 --end 2025-12-31 --out ~/nse_bhav
+
+For each weekday it tries, in order, the file layouts NSE has used (names are written from
+documentation; --probe tells you which one answers).  Files are cached; re-running resumes.  A 404
+on a weekday is recorded as a holiday.  Be polite: ~1 request/second, and NSE may throttle or
+require a browser-like User-Agent, which is set below.  Check NSE's terms of use before bulk
+downloading.  Standard library only.
+"""
+import argparse
+import io
+import sys
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from datetime import date, timedelta
+from pathlib import Path
+
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
+      "Accept": "*/*"}
+MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+
+def candidates(d: date):
+    """(layout, url) in the order they should be tried for date ``d``."""
+    ddmmyyyy = d.strftime("%d%m%Y")
+    mon = MON[d.month - 1]
+    out = []
+    if d >= date(2024, 7, 8):
+        out.append(("udiff", f"https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{d:%Y%m%d}_F_0000.csv.zip"))
+    out.append(("secfull", f"https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{ddmmyyyy}.csv"))
+    out.append(("legacy", f"https://nsearchives.nseindia.com/content/historical/EQUITIES/{d.year}/{mon}/cm{d.day:02d}{mon}{d.year}bhav.csv.zip"))
+    return out
+
+
+def fetch(url: str, timeout=30) -> bytes | None:
+    req = urllib.request.Request(url, headers=UA)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 404):
+            return None
+        raise
+
+
+def to_text(blob: bytes) -> str:
+    if blob[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            return z.read(z.namelist()[0]).decode("utf-8", "replace")
+    return blob.decode("utf-8", "replace")
+
+
+def get_day(d: date, out: Path):
+    f = out / f"{d:%Y-%m-%d}.csv"
+    if f.exists():
+        return "cached"
+    if (out / f"{d:%Y-%m-%d}.holiday").exists():
+        return "holiday"
+    for layout, url in candidates(d):
+        blob = fetch(url)
+        if blob:
+            f.write_text(to_text(blob), encoding="utf-8")
+            return layout
+        time.sleep(0.3)
+    (out / f"{d:%Y-%m-%d}.holiday").write_text("")
+    return "none"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start"); ap.add_argument("--end"); ap.add_argument("--out", default="nse_bhav")
+    ap.add_argument("--probe", help="YYYY-MM-DD: fetch one day and print the header")
+    a = ap.parse_args()
+    out = Path(a.out).expanduser(); out.mkdir(parents=True, exist_ok=True)
+    if a.probe:
+        d = date.fromisoformat(a.probe)
+        for layout, url in candidates(d):
+            blob = fetch(url)
+            print(f"{layout:8s} {'OK ' if blob else 'no '} {url}")
+            if blob:
+                print("  header:", to_text(blob).splitlines()[0])
+                break
+        return
+    d, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
+    n = 0
+    while d <= end:
+        if d.weekday() < 5:
+            tag = get_day(d, out)
+            n += 1
+            if n % 25 == 0 or tag not in ("cached", "holiday"):
+                print(d, tag, flush=True)
+            if tag not in ("cached", "holiday"):
+                time.sleep(1.0)
+        d += timedelta(days=1)
+    print("done ->", out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

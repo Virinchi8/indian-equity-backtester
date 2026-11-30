@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+node_modules/
+.venv/
+# real market data is downloaded by you and not redistributed here
+nse_bhav/
+data/real/*
+!data/real/README.md
+nse_bhav/
